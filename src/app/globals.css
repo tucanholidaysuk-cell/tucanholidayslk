@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --tucan-green: #003028;
+  --tucan-green-deep: #00201a;
+  --tucan-green-soft: #09453a;
+  --tucan-amber: #e09000;
+  --tucan-amber-bright: #f0a000;
+  --tucan-amber-warm: #c96a00;
+  --tucan-amber-tint: #fef5e4;
+  --tucan-ivory: #f7f5ee;
+  --tucan-ivory-card: #fcfbf7;
+  --tucan-border: #e5e0d3;
+  --tucan-ink: #0a201b;
+  --tucan-muted: #4b615b;
+}
+
+@theme inline {
+  --color-tucan-green: var(--tucan-green);
+  --color-tucan-green-deep: var(--tucan-green-deep);
+  --color-tucan-green-soft: var(--tucan-green-soft);
+  --color-tucan-amber: var(--tucan-amber);
+  --color-tucan-amber-bright: var(--tucan-amber-bright);
+  --color-tucan-amber-warm: var(--tucan-amber-warm);
+  --color-tucan-amber-tint: var(--tucan-amber-tint);
+  --color-tucan-ivory: var(--tucan-ivory);
+  --color-tucan-ivory-card: var(--tucan-ivory-card);
+  --color-tucan-border: var(--tucan-border);
+  --color-tucan-ink: var(--tucan-ink);
+  --color-tucan-muted: var(--tucan-muted);
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-outfit), var(--font-jakarta), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #ffffff;
+  color: var(--tucan-ink);
+  font-family: var(--font-sans);
+}
+
+.bg-tropical-grid {
+  background-image: radial-gradient(rgba(0, 48, 40, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-hero-pattern {
+  background-color: #003028;
+  background-image:
+    radial-gradient(circle at 85% 20%, rgba(224, 144, 0, 0.2) 0%, transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(9, 69, 58, 0.9) 0%, transparent 50%);
+}
