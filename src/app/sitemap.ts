@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
-import { DESTINATIONS } from "@/data/destinations";
-import { PACKAGES } from "@/data/packages";
+import { getCatalog } from "@/lib/catalog";
 import { COLLECTIONS } from "@/data/collections";
 import { GUIDES } from "@/data/guides";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date("2026-12-01");
+  const { destinations, packages } = await getCatalog();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified: now, changeFrequency: "weekly", priority: 1.0 },
@@ -42,14 +44,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const destinationRoutes: MetadataRoute.Sitemap = DESTINATIONS.map((d) => ({
+  const destinationRoutes: MetadataRoute.Sitemap = destinations.map((d) => ({
     url: `${SITE_URL}/destinations/${d.slug}`,
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.9,
   }));
 
-  const packageRoutes: MetadataRoute.Sitemap = PACKAGES.map((p) => ({
+  const packageRoutes: MetadataRoute.Sitemap = packages.map((p) => ({
     url: `${SITE_URL}/packages/${p.slug}`,
     lastModified: now,
     changeFrequency: "weekly",

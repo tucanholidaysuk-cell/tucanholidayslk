@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { PACKAGES, type PriceBracket } from "@/data/packages";
+import { PACKAGES, type PriceBracket, type TourPackage } from "@/data/packages";
 import { PackageCard } from "./PackageCard";
 
 const BRACKETS: ("All Budgets" | PriceBracket)[] = [
@@ -13,32 +13,26 @@ const BRACKETS: ("All Budgets" | PriceBracket)[] = [
   "Above 400k",
 ];
 
-const DESTINATIONS_FILTER = [
-  "All Destinations",
-  "Thailand",
-  "Malaysia",
-  "Singapore & Malaysia",
-  "Dubai & UAE",
-  "Maldives",
-  "Vietnam",
-  "Bali, Indonesia",
-  "Azerbaijan",
-  "India",
-];
-
 export function HomeSearchExplorer({
   title = "Find Your Outbound Holiday by LKR Budget",
   subtitle = "Compare transparent flight-inclusive packages departing Colombo (CMB).",
+  packages = PACKAGES,
 }: {
   title?: string;
   subtitle?: string;
+  packages?: TourPackage[];
 }) {
   const [query, setQuery] = useState("");
   const [selectedBracket, setSelectedBracket] = useState<"All Budgets" | PriceBracket>("All Budgets");
   const [selectedDest, setSelectedDest] = useState("All Destinations");
 
+  const destinationOptions = useMemo(() => {
+    const unique = Array.from(new Set(packages.map((p) => p.destinationName)));
+    return ["All Destinations", ...unique];
+  }, [packages]);
+
   const filtered = useMemo(() => {
-    return PACKAGES.filter((pkg) => {
+    return packages.filter((pkg) => {
       const matchesBudget =
         selectedBracket === "All Budgets" || pkg.priceBracket === selectedBracket;
       const matchesDest =
@@ -52,7 +46,7 @@ export function HomeSearchExplorer({
         pkg.visaType.toLowerCase().includes(q);
       return matchesBudget && matchesDest && matchesQuery;
     });
-  }, [query, selectedBracket, selectedDest]);
+  }, [query, selectedBracket, selectedDest, packages]);
 
   return (
     <section className="py-14">
@@ -87,7 +81,7 @@ export function HomeSearchExplorer({
               aria-label="Filter by destination"
               className="rounded-xl border border-tucan-border bg-white px-3 py-2.5 text-xs font-semibold text-tucan-green outline-none focus:border-tucan-green"
             >
-              {DESTINATIONS_FILTER.map((d) => (
+              {destinationOptions.map((d) => (
                 <option key={d} value={d}>
                   {d}
                 </option>

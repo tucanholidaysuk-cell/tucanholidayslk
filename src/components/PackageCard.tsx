@@ -8,7 +8,12 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-tucan-border bg-white shadow-xs transition-all hover:-translate-y-1 hover:border-tucan-amber hover:shadow-lg">
       <Link href={`/packages/${pkg.slug}`} className="relative block h-48 overflow-hidden">
-        <DestinationArtwork theme={pkg.artwork} className="h-full w-full transition-transform duration-500 group-hover:scale-105" />
+        <DestinationArtwork
+          theme={pkg.artwork}
+          imageUrl={pkg.imageUrl}
+          alt={pkg.title}
+          className="h-full w-full transition-transform duration-500 group-hover:scale-105"
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-tucan-green-deep/85 via-transparent to-transparent" />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <span className="rounded-full bg-tucan-amber px-3 py-1 text-[11px] font-extrabold tracking-wide text-tucan-green-deep shadow">

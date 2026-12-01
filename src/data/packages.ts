@@ -22,6 +22,7 @@ export interface TourPackage {
   destinationName: string;
   collectionSlugs: string[];
   artwork: ArtworkTheme;
+  imageUrl?: string;
   duration: string;
   nights: number;
   priceLkr: number;

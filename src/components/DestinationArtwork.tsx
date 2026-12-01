@@ -98,15 +98,38 @@ const THEME_PALETTES: Record<
 
 export function DestinationArtwork({
   theme,
+  imageUrl,
+  alt,
   className = "",
   showLabel = false,
 }: {
   theme: ArtworkTheme;
+  imageUrl?: string;
+  alt?: string;
   className?: string;
   showLabel?: boolean;
 }) {
   const p = THEME_PALETTES[theme];
   const gradId = `sky-${theme}`;
+
+  if (imageUrl) {
+    return (
+      <div className={`relative overflow-hidden select-none bg-tucan-green-deep ${className}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imageUrl}
+          alt={alt || p.label}
+          className="h-full w-full object-cover"
+          loading="lazy"
+        />
+        {showLabel && (
+          <div className="absolute bottom-3 left-4 rounded-full bg-tucan-green-deep/85 px-3 py-1 text-[11px] font-semibold tracking-wide text-tucan-amber-bright backdrop-blur-sm">
+            {p.label}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={`relative overflow-hidden select-none ${className}`}>

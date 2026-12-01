@@ -12,7 +12,7 @@ import {
   MessageCircle,
   ArrowRight,
 } from "lucide-react";
-import { PACKAGES, getPackageBySlug } from "@/data/packages";
+import { getPackage } from "@/lib/catalog";
 import {
   buildMetadata,
   formatLkr,
@@ -28,9 +28,7 @@ import { ItineraryAccordion } from "@/components/ItineraryAccordion";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
 
-export function generateStaticParams() {
-  return PACKAGES.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -38,7 +36,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const pkg = getPackageBySlug(slug);
+  const pkg = await getPackage(slug);
   if (!pkg) return {};
   return buildMetadata({
     title: pkg.seoTitle,
@@ -54,7 +52,7 @@ export default async function PackageLandingPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const pkg = getPackageBySlug(slug);
+  const pkg = await getPackage(slug);
   if (!pkg) notFound();
 
   const touristTripJsonLd = {
@@ -154,7 +152,13 @@ export default async function PackageLandingPage({
             <div className="lg:col-span-4">
               <div className="overflow-hidden rounded-3xl border border-white/15 shadow-2xl">
                 <div className="h-48">
-                  <DestinationArtwork theme={pkg.artwork} className="h-full w-full" showLabel />
+                  <DestinationArtwork
+                    theme={pkg.artwork}
+                    imageUrl={pkg.imageUrl}
+                    alt={pkg.title}
+                    className="h-full w-full"
+                    showLabel
+                  />
                 </div>
                 <div className="bg-tucan-green-deep p-5">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-white/65">

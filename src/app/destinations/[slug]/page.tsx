@@ -10,8 +10,7 @@ import {
   ArrowRight,
   MessageCircle,
 } from "lucide-react";
-import { DESTINATIONS, getDestinationBySlug } from "@/data/destinations";
-import { getPackagesByDestination } from "@/data/packages";
+import { getDestination, getPackagesForDestination } from "@/lib/catalog";
 import { buildMetadata, formatLkr, faqPageJsonLd, CONTACT_INFO } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DestinationArtwork } from "@/components/DestinationArtwork";
@@ -19,9 +18,7 @@ import { PackageCard } from "@/components/PackageCard";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
 
-export function generateStaticParams() {
-  return DESTINATIONS.map((d) => ({ slug: d.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -29,7 +26,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const dest = getDestinationBySlug(slug);
+  const dest = await getDestination(slug);
   if (!dest) return {};
   return buildMetadata({
     title: dest.seoTitle,
@@ -45,10 +42,10 @@ export default async function DestinationHubPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const dest = getDestinationBySlug(slug);
+  const dest = await getDestination(slug);
   if (!dest) notFound();
 
-  const matchingPackages = getPackagesByDestination(dest.slug);
+  const matchingPackages = await getPackagesForDestination(dest.slug);
 
   const badgeToneClass =
     dest.visaSummary.badgeTone === "easy"
@@ -111,7 +108,13 @@ export default async function DestinationHubPage({
           <div className="lg:col-span-5">
             <div className="overflow-hidden rounded-3xl border border-white/15 shadow-2xl">
               <div className="h-52">
-                <DestinationArtwork theme={dest.artwork} className="h-full w-full" showLabel />
+                <DestinationArtwork
+                  theme={dest.artwork}
+                  imageUrl={dest.imageUrl}
+                  alt={dest.name}
+                  className="h-full w-full"
+                  showLabel
+                />
               </div>
               <div className="grid grid-cols-2 gap-3 bg-tucan-green-deep p-5 text-xs">
                 <div>

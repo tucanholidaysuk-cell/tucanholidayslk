@@ -23,6 +23,7 @@ export interface DestinationHub {
   countryLabel: string;
   tier: DestinationTier;
   artwork: ArtworkTheme;
+  imageUrl?: string;
   flightTimeFromCMB: string;
   directAirlines: string;
   bestTimeToVisit: string;

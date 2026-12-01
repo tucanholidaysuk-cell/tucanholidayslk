@@ -3,12 +3,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { CheckCircle2, CalendarDays, ArrowRight } from "lucide-react";
 import { COLLECTIONS, getCollectionBySlug } from "@/data/collections";
-import { getPackagesByCollection } from "@/data/packages";
+import { getPackagesForCollection } from "@/lib/catalog";
 import { buildMetadata, faqPageJsonLd } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PackageCard } from "@/components/PackageCard";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return COLLECTIONS.map((c) => ({ slug: c.slug }));
@@ -39,7 +41,7 @@ export default async function CollectionPage({
   const col = getCollectionBySlug(slug);
   if (!col) notFound();
 
-  const matchingPackages = getPackagesByCollection(col.slug);
+  const matchingPackages = await getPackagesForCollection(col.slug);
 
   return (
     <>

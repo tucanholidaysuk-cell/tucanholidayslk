@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Plane } from "lucide-react";
 import { buildMetadata, formatLkr, faqPageJsonLd } from "@/lib/seo";
-import { DESTINATIONS } from "@/data/destinations";
 import { COLLECTIONS } from "@/data/collections";
+import { getCatalog } from "@/lib/catalog";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { HomeSearchExplorer } from "@/components/HomeSearchExplorer";
 import { FiveCsSection } from "@/components/FiveCsSection";
@@ -40,7 +40,10 @@ const HUB_FAQS = [
   },
 ];
 
-export default function OutboundToursPage() {
+export const dynamic = "force-dynamic";
+
+export default async function OutboundToursPage() {
+  const { destinations, packages } = await getCatalog();
   return (
     <>
       <JsonLd data={faqPageJsonLd(HUB_FAQS)} />
@@ -89,6 +92,7 @@ export default function OutboundToursPage() {
       <HomeSearchExplorer
         title="Filter Outbound Packages by LKR Budget & Destination"
         subtitle="Select your preferred LKR bracket or destination below."
+        packages={packages}
       />
 
       {/* Quick Destination Matrix */}
@@ -109,7 +113,7 @@ export default function OutboundToursPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-tucan-border">
-                {DESTINATIONS.map((d) => (
+                {destinations.map((d) => (
                   <tr key={d.slug} className="hover:bg-tucan-ivory-card">
                     <td className="px-4 py-3.5 font-bold text-tucan-green">{d.shortName}</td>
                     <td className="px-4 py-3.5 text-tucan-muted">{d.flightTimeFromCMB}</td>

@@ -10,10 +10,11 @@ import {
   FileCheck2,
   MapPin,
 } from "lucide-react";
-import { DESTINATIONS, type DestinationTier } from "@/data/destinations";
+import { type DestinationTier } from "@/data/destinations";
 import { COLLECTIONS } from "@/data/collections";
 import { GUIDES } from "@/data/guides";
 import { TESTIMONIALS, SEASONAL_WINDOWS } from "@/data/site";
+import { getCatalog } from "@/lib/catalog";
 import { buildMetadata, formatLkr } from "@/lib/seo";
 import { TrustBar } from "@/components/TrustBar";
 import { FiveCsSection } from "@/components/FiveCsSection";
@@ -35,6 +36,8 @@ export const metadata = buildMetadata({
   ],
 });
 
+export const dynamic = "force-dynamic";
+
 const TIERS: DestinationTier[] = [
   "Short-Haul Budget & Shopping",
   "Visa-Easy Luxury & Honeymoon",
@@ -42,7 +45,9 @@ const TIERS: DestinationTier[] = [
   "Aspirational Long-Haul",
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { destinations, packages } = await getCatalog();
+  const spotlightPackages = packages.slice(0, 4);
   return (
     <>
       {/* Hero Section */}
@@ -115,45 +120,22 @@ export default function HomePage() {
               </div>
 
               <div className="space-y-3">
-                {[
-                  {
-                    name: "Kuala Lumpur & Genting 5-Day",
-                    meta: "3h 30m Direct • Visa-Free (MDAC)",
-                    price: 185000,
-                    href: "/packages/kuala-lumpur-genting-4-night-family-getaway",
-                  },
-                  {
-                    name: "Bangkok & Pattaya 5-Day Shopping",
-                    meta: "3h 35m Direct • Coral Island & Safari",
-                    price: 239000,
-                    href: "/packages/bangkok-pattaya-5-day-shopping-escape",
-                  },
-                  {
-                    name: "Dubai 5-Day Desert & Luxury",
-                    meta: "4h 45m Direct • 30-Day UAE Visa Incl.",
-                    price: 289000,
-                    href: "/packages/dubai-5-day-desert-and-city-luxury",
-                  },
-                  {
-                    name: "Maldives 4-Day All-Inclusive",
-                    meta: "1h 15m Direct • Free VoA + Speedboat",
-                    price: 325000,
-                    href: "/packages/maldives-4-day-all-inclusive-honeymoon",
-                  },
-                ].map((deal) => (
+                {spotlightPackages.map((deal) => (
                   <Link
-                    key={deal.href}
-                    href={deal.href}
+                    key={deal.slug}
+                    href={`/packages/${deal.slug}`}
                     className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-3.5 transition-all hover:border-tucan-amber hover:bg-white/10"
                   >
                     <div>
-                      <p className="font-display text-sm font-bold text-white">{deal.name}</p>
-                      <p className="mt-0.5 text-[11px] text-white/70">{deal.meta}</p>
+                      <p className="font-display text-sm font-bold text-white">{deal.shortTitle}</p>
+                      <p className="mt-0.5 text-[11px] text-white/70">
+                        {deal.flightDuration} • {deal.visaType}
+                      </p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-[10px] uppercase text-white/60">From</p>
                       <p className="font-display text-sm font-extrabold text-tucan-amber-bright">
-                        {formatLkr(deal.price)}
+                        {formatLkr(deal.priceLkr)}
                       </p>
                     </div>
                   </Link>
@@ -176,7 +158,7 @@ export default function HomePage() {
       <TrustBar />
 
       {/* Interactive Package Explorer by LKR Budget */}
-      <HomeSearchExplorer />
+      <HomeSearchExplorer packages={packages} />
 
       {/* The 5 Cs */}
       <FiveCsSection />
@@ -198,7 +180,7 @@ export default function HomePage() {
 
           <div className="space-y-10">
             {TIERS.map((tier) => {
-              const items = DESTINATIONS.filter((d) => d.tier === tier);
+              const items = destinations.filter((d) => d.tier === tier);
               return (
                 <div key={tier}>
                   <h3 className="mb-4 flex items-center gap-2 font-display text-lg font-extrabold text-tucan-green">
@@ -213,7 +195,13 @@ export default function HomePage() {
                         className="group overflow-hidden rounded-2xl border border-tucan-border bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-tucan-amber hover:shadow-md"
                       >
                         <div className="relative h-36">
-                          <DestinationArtwork theme={dest.artwork} className="h-full w-full" showLabel />
+                          <DestinationArtwork
+                            theme={dest.artwork}
+                            imageUrl={dest.imageUrl}
+                            alt={dest.name}
+                            className="h-full w-full"
+                            showLabel
+                          />
                           <span className="absolute top-3 right-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-extrabold text-tucan-green shadow">
                             From {formatLkr(dest.startingPriceLkr)}
                           </span>

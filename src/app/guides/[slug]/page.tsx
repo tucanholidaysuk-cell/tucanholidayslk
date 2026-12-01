@@ -3,13 +3,15 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { BookOpen, Clock, ArrowRight } from "lucide-react";
 import { GUIDES, getGuideBySlug } from "@/data/guides";
-import { PACKAGES } from "@/data/packages";
+import { getCatalog } from "@/lib/catalog";
 import { buildMetadata, faqPageJsonLd, SITE_URL, BRAND_NAME } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DestinationArtwork } from "@/components/DestinationArtwork";
 import { PackageCard } from "@/components/PackageCard";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }));
@@ -41,9 +43,11 @@ export default async function GuideArticlePage({
   const guide = getGuideBySlug(slug);
   if (!guide) notFound();
 
-  const relatedPackages = PACKAGES.filter((p) =>
+  const { destinations, packages } = await getCatalog();
+  const relatedPackages = packages.filter((p) =>
     guide.relatedPackageSlugs.includes(p.slug)
   );
+  const matchingDest = destinations.find((d) => d.artwork === guide.artwork);
 
   const articleJsonLd = {
     "@context": "https://schema.org",
@@ -101,7 +105,13 @@ export default async function GuideArticlePage({
       <article className="py-12">
         <div className="mx-auto max-w-5xl px-4 lg:px-8">
           <div className="mb-10 h-56 overflow-hidden rounded-3xl border border-tucan-border shadow-sm sm:h-72">
-            <DestinationArtwork theme={guide.artwork} className="h-full w-full" showLabel />
+            <DestinationArtwork
+              theme={guide.artwork}
+              imageUrl={matchingDest?.imageUrl}
+              alt={guide.title}
+              className="h-full w-full"
+              showLabel
+            />
           </div>
 
           <div className="space-y-8">
