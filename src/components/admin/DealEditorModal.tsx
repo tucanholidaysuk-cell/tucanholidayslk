@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { DestinationHub } from "@/data/destinations";
 import type { ItineraryDay, TourPackage } from "@/data/packages";
+import { readApiJson } from "@/lib/http";
 import { DestinationArtwork } from "@/components/DestinationArtwork";
 
 export interface BlobMediaItem {
@@ -245,10 +246,7 @@ export function DealEditorModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to save deal.");
-      }
+      await readApiJson(res);
       await onSaved();
       onClose();
     } catch (err) {

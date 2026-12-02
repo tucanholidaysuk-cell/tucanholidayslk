@@ -10,18 +10,25 @@ export async function GET() {
     return NextResponse.json({ blobs: [], blobConfigured: false });
   }
 
-  const result = await listBlobs("media/", 200);
-  const blobs = result.blobs
-    .slice()
-    .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime())
-    .map((b) => ({
-      url: b.url,
-      pathname: b.pathname,
-      size: b.size,
-      uploadedAt: b.uploadedAt,
-    }));
+  try {
+    const result = await listBlobs("media/", 200);
+    const blobs = result.blobs
+      .slice()
+      .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime())
+      .map((b) => ({
+        url: b.url,
+        pathname: b.pathname,
+        size: b.size,
+        uploadedAt: b.uploadedAt,
+      }));
 
-  return NextResponse.json({ blobs, blobConfigured: true });
+    return NextResponse.json({ blobs, blobConfigured: true });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to list Blob media." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function DELETE(request: Request) {

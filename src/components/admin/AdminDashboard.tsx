@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 import type { DestinationHub } from "@/data/destinations";
 import type { TourPackage } from "@/data/packages";
+import { uploadImageToBlob, type BlobUploadFolder } from "@/lib/blob-client";
+import { readApiJson } from "@/lib/http";
 import { formatLkr } from "@/lib/seo";
 import { DestinationArtwork } from "@/components/DestinationArtwork";
 import { DealEditorModal, type BlobMediaItem } from "./DealEditorModal";
@@ -81,14 +83,11 @@ export function AdminDashboard({
       setAuthenticated(false);
       return;
     }
-    if (!catRes.ok) {
-      throw new Error("Failed to load catalog.");
-    }
-    const catData: CatalogResponse = await catRes.json();
+    const catData = await readApiJson<CatalogResponse>(catRes);
     setCatalog(catData);
 
     if (blobRes.ok) {
-      const blobData = await blobRes.json();
+      const blobData = await readApiJson<{ blobs?: BlobMediaItem[] }>(blobRes);
       setBlobs(blobData.blobs || []);
     }
   }, []);
@@ -117,10 +116,7 @@ export function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Sign-in failed.");
-      }
+      await readApiJson(res);
       setPassword("");
       setAuthenticated(true);
       await loadAll();
@@ -137,20 +133,8 @@ export function AdminDashboard({
     setCatalog(null);
   }
 
-  async function uploadFile(
-    file: File,
-    folder: "packages" | "destinations" | "general"
-  ): Promise<string> {
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("folder", folder);
-
-    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || "Upload failed.");
-    }
-    return data.url as string;
+  async function uploadFile(file: File, folder: BlobUploadFolder): Promise<string> {
+    return uploadImageToBlob(file, folder);
   }
 
   async function updateDestinationImage(slug: string, imageUrl: string | null) {
@@ -162,8 +146,7 @@ export function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ imageUrl }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to update destination.");
+      await readApiJson(res);
       setNotice({
         tone: "ok",
         text: imageUrl
@@ -192,7 +175,7 @@ export function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ imageUrl: url }),
       });
-      if (!res.ok) throw new Error("Failed to attach uploaded image.");
+      await readApiJson(res);
       setNotice({ tone: "ok", text: "Deal image uploaded to Blob and published." });
       await loadAll();
     } catch (err) {
@@ -228,7 +211,7 @@ export function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reset: true }),
       });
-      if (!res.ok) throw new Error("Failed to reset deal.");
+      await readApiJson(res);
       setNotice({ tone: "ok", text: "Deal restored to default values." });
       await loadAll();
     } catch (err) {
@@ -249,7 +232,7 @@ export function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ restore: true }),
       });
-      if (!res.ok) throw new Error("Failed to restore deal.");
+      await readApiJson(res);
       setNotice({ tone: "ok", text: "Deal restored to live catalog." });
       await loadAll();
     } catch (err) {
@@ -270,7 +253,7 @@ export function AdminDashboard({
       const res = await fetch(`/api/admin/packages/${encodeURIComponent(pkg.slug)}`, {
         method: "DELETE",
       });
-      if (!res.ok) throw new Error("Failed to remove deal.");
+      await readApiJson(res);
       setNotice({
         tone: "ok",
         text: isCustom ? "Custom deal deleted." : "Built-in deal hidden (can be restored below).",
@@ -315,7 +298,7 @@ export function AdminDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url }),
       });
-      if (!res.ok) throw new Error("Failed to delete image.");
+      await readApiJson(res);
       setNotice({ tone: "ok", text: "Blob image deleted." });
       await loadAll();
     } catch (err) {
@@ -812,8 +795,8 @@ export function AdminDashboard({
                   Upload New Image to Vercel Blob
                 </h2>
                 <p className="mt-0.5 text-xs text-tucan-muted">
-                  Supports JPG, PNG, WebP, AVIF, and GIF up to 5 MB. Stored in{" "}
-                  <code>store_xBAI0pAEcFGdI6Fn</code>.
+                  Supports JPG, PNG, WebP, AVIF, and GIF up to 20 MB (uploaded directly to{" "}
+                  <code>store_xBAI0pAEcFGdI6Fn</code>).
                 </p>
               </div>
               <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-tucan-green px-4 py-2.5 text-xs font-extrabold text-white hover:bg-tucan-green-soft">

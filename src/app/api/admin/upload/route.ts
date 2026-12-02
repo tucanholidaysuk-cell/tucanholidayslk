@@ -59,15 +59,22 @@ export async function POST(request: Request) {
     .replace(/^-+|-+$/g, "") || "image.jpg";
 
   const pathname = `media/${folder}/${Date.now()}-${safeName}`;
-  const blob = await uploadToBlob(pathname, file, {
-    access: "public",
-    addRandomSuffix: true,
-    contentType: file.type,
-  });
+  try {
+    const blob = await uploadToBlob(pathname, file, {
+      access: "public",
+      addRandomSuffix: true,
+      contentType: file.type,
+    });
 
-  return NextResponse.json({
-    url: blob.url,
-    pathname: blob.pathname,
-    contentType: blob.contentType,
-  });
+    return NextResponse.json({
+      url: blob.url,
+      pathname: blob.pathname,
+      contentType: blob.contentType,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Blob upload failed." },
+      { status: 500 }
+    );
+  }
 }
